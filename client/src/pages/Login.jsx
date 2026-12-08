@@ -1,18 +1,36 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Input } from '../components/UI';
-import { CheckSquare } from 'lucide-react';
+import { Button } from '../components/UI';
+import { CheckSquare, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({});
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const nextErrors = {};
+
+    if (!email.trim()) {
+      nextErrors.email = 'Email address is required';
+    } else if (!form.elements.email.validity.valid) {
+      nextErrors.email = 'Enter a valid email address';
+    }
+
+    if (!password) {
+      nextErrors.password = 'Password is required';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
     setLoading(true);
     try {
       await login(email, password);
@@ -36,23 +54,77 @@ const Login = () => {
         </div>
 
         <div className="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <Input
-              label="Email Address"
-              type="email"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="block text-sm font-semibold text-slate-700">
+                Email Address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((current) => ({ ...current, email: undefined }));
+                }}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                className={`w-full px-4 py-2.5 bg-white border rounded-xl outline-none transition-all duration-200 ${
+                  errors.email
+                    ? 'border-red-300 focus:ring-2 focus:ring-red-100'
+                    : 'border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100'
+                }`}
+                required
+              />
+              {errors.email && (
+                <p id="email-error" role="alert" className="text-xs font-medium text-red-500">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setErrors((current) => ({ ...current, password: undefined }));
+                  }}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
+                  className={`w-full px-4 py-2.5 pr-12 bg-white border rounded-xl outline-none transition-all duration-200 ${
+                    errors.password
+                      ? 'border-red-300 focus:ring-2 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100'
+                  }`}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {errors.password && (
+                <p id="password-error" role="alert" className="text-xs font-medium text-red-500">
+                  {errors.password}
+                </p>
+              )}
+            </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Logging in...' : 'Sign In'}
             </Button>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Input } from '../components/UI';
-import { CheckSquare } from 'lucide-react';
+import { Button } from '../components/UI';
+import { CheckSquare, Eye, EyeOff } from 'lucide-react';
+
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -12,11 +14,47 @@ const Register = () => {
     role: 'Member'
   });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({});
   const { register } = useAuth();
   const navigate = useNavigate();
 
+  const updateField = (field, value) => {
+    setFormData((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const canSubmit = Boolean(
+    formData.name.trim() &&
+    isValidEmail(formData.email) &&
+    formData.password.length >= 6 &&
+    formData.role
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const nextErrors = {};
+
+    if (!formData.name.trim()) {
+      nextErrors.name = 'Full name is required';
+    }
+
+    if (!formData.email.trim()) {
+      nextErrors.email = 'Email address is required';
+    } else if (!form.elements.email.validity.valid) {
+      nextErrors.email = 'Enter a valid email address';
+    }
+
+    if (!formData.password) {
+      nextErrors.password = 'Password is required';
+    } else if (formData.password.length < 6) {
+      nextErrors.password = 'Password must be at least 6 characters';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
     setLoading(true);
     try {
       await register(formData);
@@ -39,38 +77,106 @@ const Register = () => {
         </div>
 
         <div className="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Input
-              label="Full Name"
-              type="text"
-              placeholder="John Doe"
-              value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
-              required
-            />
-            <Input
-              label="Email Address"
-              type="email"
-              placeholder="name@example.com"
-              value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
-              required
-            />
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              value={formData.password}
-              onChange={(e) => setFormData({...formData, password: e.target.value})}
-              required
-            />
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <div className="space-y-1.5">
+              <label htmlFor="name" className="block text-sm font-semibold text-slate-700">
+                Full Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="John Doe"
+                value={formData.name}
+                onChange={(e) => updateField('name', e.target.value)}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'name-error' : undefined}
+                className={`w-full px-4 py-2.5 bg-white border rounded-xl outline-none transition-all duration-200 ${
+                  errors.name
+                    ? 'border-red-300 focus:ring-2 focus:ring-red-100'
+                    : 'border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100'
+                }`}
+                required
+              />
+              {errors.name && (
+                <p id="name-error" role="alert" className="text-xs font-medium text-red-500">
+                  {errors.name}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="block text-sm font-semibold text-slate-700">
+                Email Address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="name@example.com"
+                value={formData.email}
+                onChange={(e) => updateField('email', e.target.value)}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                className={`w-full px-4 py-2.5 bg-white border rounded-xl outline-none transition-all duration-200 ${
+                  errors.email
+                    ? 'border-red-300 focus:ring-2 focus:ring-red-100'
+                    : 'border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100'
+                }`}
+                required
+              />
+              {errors.email && (
+                <p id="email-error" role="alert" className="text-xs font-medium text-red-500">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => updateField('password', e.target.value)}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
+                  className={`w-full px-4 py-2.5 pr-12 bg-white border rounded-xl outline-none transition-all duration-200 ${
+                    errors.password
+                      ? 'border-red-300 focus:ring-2 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100'
+                  }`}
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              {errors.password && (
+                <p id="password-error" role="alert" className="text-xs font-medium text-red-500">
+                  {errors.password}
+                </p>
+              )}
+            </div>
             
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-slate-700">Account Type</label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setFormData({...formData, role: 'Member'})}
+                  onClick={() => updateField('role', 'Member')}
                   className={`py-2.5 rounded-xl border-2 transition-all font-semibold ${
                     formData.role === 'Member' 
                     ? 'border-primary-600 bg-primary-50 text-primary-700' 
@@ -81,7 +187,7 @@ const Register = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFormData({...formData, role: 'Admin'})}
+                  onClick={() => updateField('role', 'Admin')}
                   className={`py-2.5 rounded-xl border-2 transition-all font-semibold ${
                     formData.role === 'Admin' 
                     ? 'border-primary-600 bg-primary-50 text-primary-700' 
@@ -93,7 +199,7 @@ const Register = () => {
               </div>
             </div>
 
-            <Button type="submit" className="w-full !mt-8" disabled={loading}>
+            <Button type="submit" className="w-full !mt-8" disabled={loading || !canSubmit}>
               {loading ? 'Creating Account...' : 'Get Started'}
             </Button>
           </form>

@@ -9,9 +9,7 @@ try {
     document.body.innerHTML = '<h1 style="color:red">Error: div with id "root" not found in index.html</h1>';
   } else {
     ReactDOM.createRoot(rootElement).render(
-      <React.StrictMode>
         <App />
-      </React.StrictMode>
     );
   }
 } catch (error) {

@@ -17,7 +17,16 @@ const app = express();
 app.use(express.json());
 
 // Enable CORS
-app.use(cors());
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://task-management-six-beta.vercel.app',
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    callback(null, !origin || allowedOrigins.includes(origin));
+  },
+}));
 
 // Set security headers
 app.use(helmet());

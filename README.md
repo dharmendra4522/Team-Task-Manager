@@ -21,20 +21,22 @@ Team Task Manager is a full-stack project management application designed for te
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB (Mongoose ODM)
 - **Auth**: JWT (JSON Web Tokens), Bcryptjs
-- **Deployment**: Railway (Backend + Frontend)
+- **Deployment**: Render (Backend) + Vercel (Frontend)
 
 ## Local Setup
 ```bash
 git clone <repo-url>
-cd "Team Task Manager"
+cd Team-Task-Manager
 # Setup Backend
 cd server
 npm install
-cp .env.example .env   
+# Create .env using the variables listed below.
 npm run dev
 # Setup Frontend
 cd ../client
 npm install
+# Create .env.local containing:
+# VITE_API_URL=https://team-task-manager-api-s74b.onrender.com
 npm run dev
 ```
 
@@ -43,8 +45,9 @@ npm run dev
 |----------|-------------|
 | MONGO_URI | MongoDB connection string (Local or Atlas) |
 | JWT_SECRET | Secret key for signing JWT tokens |
-| PORT | Backend port (default: 5000) |
-| CLIENT_URL | Frontend URL for CORS https://renewed-comfort-production-80f1.up.railway.app/ |
+| PORT | Backend port supplied by Render (defaults to 5000 locally) |
+| NODE_ENV | Set to `production` on Render |
+| VITE_API_URL | API origin for the frontend, e.g. `https://team-task-manager-api-s74b.onrender.com` |
 
 ## API Documentation
 
@@ -72,21 +75,16 @@ npm run dev
 ### Dashboard
 - `GET /api/dashboard` - Get summary stats and per-member productivity
 
-## Deployment (Railway)
-1. **Push code to GitHub**: Ensure both `client` and `server` folders are in the root.
-2. **Create new Railway project**.
-3. **Add backend service**: 
-    - Connect GitHub repo.
-    - Set Root Directory to `server`.
-    - Set Env Vars: `MONGO_URI`, `JWT_SECRET`, `PORT`, `CLIENT_URL`.
-4. **Add frontend service**:
-    - Connect GitHub repo.
-    - Set Root Directory to `client`.
-    - Set Env Var: `VITE_API_URL` (point to deployed backend URL).
-5. **Deploy both** and link the frontend domain to the backend's `CLIENT_URL`.
+## Deployment (Render + Vercel)
+1. Deploy the `server` directory as a Render web service with the start command `npm start`.
+2. Set `MONGO_URI`, `JWT_SECRET`, and `NODE_ENV=production` in the Render service. Render supplies `PORT`.
+3. Deploy the `client` directory to Vercel and set `VITE_API_URL` to `https://team-task-manager-api-s74b.onrender.com`.
+4. Redeploy the Vercel frontend after setting or changing its environment variable. The backend CORS allowlist includes the local and production frontend origins.
 
 ## Live URL
-https://renewed-comfort-production-80f1.up.railway.app/
+Frontend: https://task-management-six-beta.vercel.app
+
+Backend: https://team-task-manager-api-s74b.onrender.com
 
 ## License
 Distributed under the MIT License.

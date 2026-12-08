@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const apiUrl = (import.meta.env.VITE_API_URL || 'https://team-task-manager-api-s74b.onrender.com')
+  .trim()
+  .replace(/\/+$/, '');
+const baseURL = /\/api$/i.test(apiUrl) ? apiUrl : `${apiUrl}/api`;
+
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api',
+  baseURL
 });
 
 // Add a request interceptor to include JWT token
